@@ -53,11 +53,6 @@ $("form").addEventListener("submit", async (olay) => {
 
   $("dugme").disabled = true;
   try {
-    const headers = { "x-sifre": encodeURIComponent($("sifre").value) };
-    const kontrol = await fetch("/api/upload", { headers });
-    if (kontrol.status === 401) return durum("Şifre yanlış.", true);
-    if (!kontrol.ok) throw new Error();
-
     const govde = dosya.name.slice(0, -4).normalize("NFC")
       .replace(/[^\p{L}\p{M}\p{N}_ .()-]/gu, "_").slice(0, 80).trim() || "dosya";
     const ad = `${govde}.zip`;
@@ -65,7 +60,6 @@ $("form").addEventListener("submit", async (olay) => {
     const blob = await uploadPresigned(`zips/${Date.now()}/${ad}`, dosya, {
       access: "public",
       handleUploadUrl: "/api/upload",
-      headers,
       contentType: "application/zip",
       multipart: dosya.size > 20 * 1024 * 1024,
       onUploadProgress: ({ percentage }) => durum(`Yükleniyor... %${Math.round(percentage)}`),
