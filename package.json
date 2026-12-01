@@ -1,0 +1,14 @@
+{
+  "name": "zipping",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild client.js --bundle --minify --format=esm --platform=browser --outfile=public/app.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

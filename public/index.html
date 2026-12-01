@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zip Paylaş</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+  form { border: 2px dashed #aaa; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  input, button { padding: 6px; }
+  button { padding: 6px 16px; cursor: pointer; }
+  li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #ddd; }
+  ul { list-style: none; padding: 0; }
+  a { overflow-wrap: anywhere; }
+  small { color: #777; white-space: nowrap; }
+  .hata { color: #c00; }
+</style>
+</head>
+<body>
+  <h1>Zip Paylaş</h1>
+  <form id="form">
+    <input type="file" id="dosya" accept=".zip" required>
+    <input type="password" id="sifre" placeholder="Yükleme şifresi" required>
+    <button id="dugme">Yükle</button>
+  </form>
+  <p id="durum" role="status"></p>
+  <h2>Dosyalar</h2>
+  <p id="bos">Yükleniyor...</p>
+  <ul id="liste"></ul>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
