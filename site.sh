@@ -17,10 +17,14 @@ yayinla() {
   timeout 60 git push --quiet
 }
 
-# Vercel yeni sürümü yayınlayana kadar bekler. $1: beklenen HTTP kodu
+# Vercel son commit'i yayınlayana ve site beklenen HTTP kodunu ($1) verene kadar bekler.
+# Yalnız koda bakmak yetmez: eski sürüm de bir süre aynı kodu verebilir.
 bekle() {
+  local sha
+  sha=$(git rev-parse HEAD)
   for _ in $(seq 60); do
-    [ "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$ADRES")" = "$1" ] && return 0
+    [ "$(gh api "repos/{owner}/{repo}/commits/$sha/status" -q .state 2>/dev/null)" = success ] &&
+      [ "$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$ADRES")" = "$1" ] && return 0
     sleep 3
   done
   return 1
