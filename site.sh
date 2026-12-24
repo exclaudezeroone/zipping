@@ -2,6 +2,7 @@
 # Çalışınca siteyi açar; pencere kapatılınca siteyi kapatır.
 # "./site.sh kapat" yalnızca kapatır. "./site.sh soru" soruyu ve cevabı değiştirir.
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
+PATH="$HOME/.local/bin:$PATH"   # masaüstünden açılınca gh burada bulunsun
 ADRES="https://zipping-khaki.vercel.app/"
 AYAR="$HOME/.config/zipping/ayar.json"   # soru, cevap ve anahtar yalnız bu bilgisayarda
 SURE_SAAT=12   # pencere kapanamazsa (elektrik kesintisi vb.) site bu süre sonunda kendiliğinden kapanır
