@@ -3,29 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zip Paylaş</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Zipping</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
-  form { border: 2px dashed #aaa; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-  input, button { padding: 6px; }
-  button { padding: 6px 16px; cursor: pointer; }
-  li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #ddd; }
-  ul { list-style: none; padding: 0; }
-  a { overflow-wrap: anywhere; }
-  small { color: #777; white-space: nowrap; }
-  .hata { color: #c00; }
+  :root { --zemin: #0f1117; --kart: #181b25; --cizgi: #2a2f3f; --yazi: #e8eaf2; --soluk: #8b91a7; --vurgu: #7c6cff; --hata: #ff6b7a; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; color: var(--yazi); background: radial-gradient(900px 400px at 50% -100px, #262050, transparent), var(--zemin); }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+  h1 { font-size: 2.2rem; margin: 0; letter-spacing: -0.03em; }
+  h1 span { color: var(--vurgu); }
+  header p { color: var(--soluk); margin: 4px 0 28px; }
+  #birak { display: block; border: 2px dashed var(--cizgi); border-radius: 16px; background: var(--kart); padding: 36px 20px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  #birak:hover, #birak.uzerinde, #birak:focus-within { border-color: var(--vurgu); background: #1d1f31; }
+  #birak strong { display: block; overflow-wrap: anywhere; }
+  #birak small { display: block; margin-top: 6px; }
+  #dosya { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  button { width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 10px; background: var(--vurgu); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  progress { width: 100%; height: 6px; margin-top: 12px; accent-color: var(--vurgu); }
+  #durum { min-height: 1.4em; margin: 10px 0; color: var(--soluk); }
+  #durum.hata { color: var(--hata); }
+  h2 { font-size: 1rem; color: var(--soluk); text-transform: uppercase; letter-spacing: .08em; margin-top: 28px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+  li div { min-width: 0; }
+  li b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+  small { color: var(--soluk); }
+  li a { flex: none; color: var(--yazi); text-decoration: none; border: 1px solid var(--cizgi); border-radius: 8px; padding: 7px 14px; }
+  li a:hover { border-color: var(--vurgu); background: var(--vurgu); }
+  #bos { color: var(--soluk); }
 </style>
 </head>
 <body>
-  <h1>Zip Paylaş</h1>
+<main>
+  <header>
+    <h1>Zip<span>ping</span></h1>
+    <p>Oyun kaynak kodlarını paylaş, indir, test et.</p>
+  </header>
   <form id="form">
-    <input type="file" id="dosya" accept=".zip" required>
+    <label id="birak" for="dosya">
+      <strong id="secilen">.zip dosyasını buraya sürükle ya da tıklayıp seç</strong>
+      <small>En fazla 500 MB</small>
+      <input type="file" id="dosya" accept=".zip" required>
+    </label>
     <button id="dugme">Yükle</button>
+    <progress id="cubuk" max="100" value="0" hidden></progress>
   </form>
   <p id="durum" role="status"></p>
   <h2>Dosyalar</h2>
   <p id="bos">Yükleniyor...</p>
   <ul id="liste"></ul>
-  <script type="module" src="app.js"></script>
+</main>
+<script type="module" src="app.js"></script>
 </body>
 </html>
