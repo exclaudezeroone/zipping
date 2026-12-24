@@ -1,5 +1,5 @@
 // site.sh bu satırı değiştirir: 0 = kapalı, aksi halde sitenin kapanacağı an (ms).
-const ACIK_BITIS = 1798194822000;
+const ACIK_BITIS = 0;
 
 export default function middleware() {
   if (Date.now() < ACIK_BITIS) return;
