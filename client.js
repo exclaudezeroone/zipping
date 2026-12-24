@@ -11,7 +11,28 @@ function boyutYaz(b) {
   return `${b.toFixed(1)} GB`;
 }
 
-function satir({ ad, boyut, url, tarih }) {
+let cevap = sessionStorage.getItem("cevap") ?? "";
+
+// Doğru cevap olmadan sunucu hiçbir şey vermez.
+async function iste(yol) {
+  const yanit = await fetch(yol, { headers: { "x-cevap": encodeURIComponent(cevap) } });
+  if (!yanit.ok) throw Object.assign(new Error(), { durum: yanit.status });
+  return yanit.json();
+}
+
+async function indir(yol, dugme) {
+  dugme.disabled = true;
+  try {
+    location.href = (await iste(`/api/indir?yol=${encodeURIComponent(yol)}`)).url;
+  } catch {
+    $("durum").textContent = "İndirme başlatılamadı.";
+    $("durum").className = "hata";
+  } finally {
+    dugme.disabled = false;
+  }
+}
+
+function satir({ ad, yol, boyut, tarih }) {
   const li = document.createElement("li");
   const bilgi = document.createElement("div");
   const isim = document.createElement("b");
@@ -20,23 +41,42 @@ function satir({ ad, boyut, url, tarih }) {
   const gun = new Date(tarih).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
   small.textContent = `${boyutYaz(boyut)} · ${gun}`;
   bilgi.append(isim, small);
-  const a = document.createElement("a");
-  a.href = url;
-  a.textContent = "İndir";
-  li.append(bilgi, a);
+  const dugme = document.createElement("button");
+  dugme.type = "button";
+  dugme.textContent = "İndir";
+  dugme.addEventListener("click", () => indir(yol, dugme));
+  li.append(bilgi, dugme);
   return li;
 }
 
+// Cevap doğruysa listeyi gösterir, değilse soru ekranında kalır.
 async function listele() {
   try {
-    const cevap = await fetch("/api/files");
-    if (!cevap.ok) throw new Error();
-    const dosyalar = await cevap.json();
+    const dosyalar = await iste("/api/files");
+    sessionStorage.setItem("cevap", cevap);
+    $("kapi").hidden = true;
+    $("icerik").hidden = false;
     $("liste").replaceChildren(...dosyalar.map(satir));
     $("bos").textContent = dosyalar.length ? "" : "Henüz dosya yok.";
-  } catch {
-    $("bos").textContent = "Dosya listesi alınamadı.";
+  } catch (hata) {
+    $("kapiDurum").textContent = hata.durum === 401 ? "Cevap yanlış." : "Siteye bağlanılamadı.";
   }
+}
+
+$("kapi").addEventListener("submit", async (olay) => {
+  olay.preventDefault();
+  cevap = $("cevap").value;
+  $("kapiDurum").textContent = "Kontrol ediliyor...";
+  await listele();
+});
+
+async function basla() {
+  try {
+    $("soru").textContent = (await (await fetch("/api/soru")).json()).soru;
+  } catch {
+    $("soru").textContent = "Soru alınamadı.";
+  }
+  if (cevap) await listele();
 }
 
 // Zip dosyaları "PK" ile başlar.
@@ -78,8 +118,9 @@ $("form").addEventListener("submit", async (olay) => {
       .replace(/[^\p{L}\p{M}\p{N}_ .()-]/gu, "_").slice(0, 80).trim() || "dosya";
     const ad = `${govde}.zip`;
     durum("Yükleniyor...");
-    const blob = await uploadPresigned(`zips/${Date.now()}/${ad}`, dosya, {
-      access: "public",
+    await uploadPresigned(`zips/${Date.now()}/${ad}`, dosya, {
+      access: "private",
+      clientPayload: cevap,
       handleUploadUrl: "/api/upload",
       contentType: "application/zip",
       multipart: dosya.size > 20 * 1024 * 1024,
@@ -88,12 +129,10 @@ $("form").addEventListener("submit", async (olay) => {
         durum(`Yükleniyor... %${Math.round(percentage)}`);
       },
     });
-    // Liste önbellekte olabilir, yeni dosyayı hemen ekle.
-    $("liste").prepend(satir({ ad, boyut: dosya.size, url: blob.downloadUrl, tarih: Date.now() }));
-    $("bos").textContent = "";
     $("dosya").value = "";
     secileniYaz();
-    durum("Yüklendi. Başkalarının listesinde bir dakika içinde görünür.");
+    durum("Yüklendi.");
+    await listele();
   } catch (hata) {
     console.error(hata);
     durum("Yükleme başarısız oldu.", true);
@@ -103,4 +142,4 @@ $("form").addEventListener("submit", async (olay) => {
   }
 });
 
-listele();
+basla();

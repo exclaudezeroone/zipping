@@ -1,5 +1,6 @@
 import { issueSignedToken } from "@vercel/blob";
 import { handleUploadPresigned } from "@vercel/blob/client";
+import { cevapDogru } from "../lib/kontrol.js";
 
 const MAX_BOYUT = 500 * 1024 * 1024;
 const YOL = /^zips\/\d{13}\/[\p{L}\p{M}\p{N}_ .()-]{1,100}\.zip$/u;
@@ -11,7 +12,8 @@ export async function POST(request) {
       request,
       // Yükleme sonrası bildirim kullanmıyoruz; anahtar yoksa da çalışsın.
       webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || "kullanilmiyor",
-      getSignedToken: async (pathname) => {
+      getSignedToken: async (pathname, cevap) => {
+        if (!cevapDogru(cevap)) throw new Error("Cevap yanlış.");
         if (!YOL.test(pathname)) throw new Error("Geçersiz dosya adı.");
         const token = await issueSignedToken({
           pathname,

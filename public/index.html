@@ -21,6 +21,13 @@
   button { width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 10px; background: var(--vurgu); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   button:disabled { opacity: .5; cursor: wait; }
   progress { width: 100%; height: 6px; margin-top: 12px; accent-color: var(--vurgu); }
+  [hidden] { display: none !important; }
+  #kapi { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 24px 20px; }
+  #soru { display: block; font-weight: 600; margin-bottom: 12px; }
+  #cevap { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--zemin); color: var(--yazi); font: inherit; }
+  #kapiDurum { min-height: 1.4em; margin: 10px 0 0; color: var(--hata); }
+  li button { flex: none; width: auto; margin: 0; padding: 7px 14px; background: none; color: var(--yazi); border: 1px solid var(--cizgi); font-weight: 400; }
+  li button:hover { border-color: var(--vurgu); background: var(--vurgu); }
   #durum { min-height: 1.4em; margin: 10px 0; color: var(--soluk); }
   #durum.hata { color: var(--hata); }
   h2 { font-size: 1rem; color: var(--soluk); text-transform: uppercase; letter-spacing: .08em; margin-top: 28px; }
@@ -29,8 +36,6 @@
   li div { min-width: 0; }
   li b { display: block; font-weight: 500; overflow-wrap: anywhere; }
   small { color: var(--soluk); }
-  li a { flex: none; color: var(--yazi); text-decoration: none; border: 1px solid var(--cizgi); border-radius: 8px; padding: 7px 14px; }
-  li a:hover { border-color: var(--vurgu); background: var(--vurgu); }
   #bos { color: var(--soluk); }
 </style>
 </head>
@@ -40,6 +45,13 @@
     <h1>Zip<span>ping</span></h1>
     <p>Oyun kaynak kodlarını paylaş, indir, test et.</p>
   </header>
+  <form id="kapi">
+    <label for="cevap" id="soru">Yükleniyor...</label>
+    <input type="password" id="cevap" autocomplete="current-password" required>
+    <button>Gir</button>
+    <p id="kapiDurum" role="status"></p>
+  </form>
+  <div id="icerik" hidden>
   <form id="form">
     <label id="birak" for="dosya">
       <strong id="secilen">.zip dosyasını buraya sürükle ya da tıklayıp seç</strong>
@@ -53,6 +65,7 @@
   <h2>Dosyalar</h2>
   <p id="bos">Yükleniyor...</p>
   <ul id="liste"></ul>
+  </div>
 </main>
 <script type="module" src="app.js"></script>
 </body>
