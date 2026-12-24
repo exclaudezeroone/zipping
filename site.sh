@@ -11,7 +11,8 @@ hata() { zenity --error --no-markup --width=420 --title="Zipping" --text="$1" 2>
 
 # Soru ve cevabı sorup AYAR dosyasına yazar. Anahtar ilk seferde üretilir.
 ayarla() {
-  local soru cevap
+  local soru cevap yeni=
+  [ -f "$AYAR" ] || yeni=1
   soru=$(zenity --entry --width=420 --title="Zipping" --text="İndirmeden önce sorulacak soru:" 2>/dev/null) || return 1
   cevap=$(zenity --entry --hide-text --width=420 --title="Zipping" --text="Cevabı (en az 12 karakter, tahmin edilemez olsun):" 2>/dev/null) || return 1
   [ -n "$soru" ] && [ "${#cevap}" -ge 12 ] || { hata "Soru boş olamaz, cevap en az 12 karakter olmalı."; return 1; }
@@ -22,6 +23,7 @@ ayarla() {
     const anahtar = eski.anahtar ?? require("node:crypto").randomBytes(32).toString("hex");
     fs.writeFileSync(yol, JSON.stringify({ soru: process.env.SORU, cevap: process.env.CEVAP, anahtar }), { mode: 0o600 });
   ' "$AYAR" || return 1
+  [ -n "$yeni" ] || return 0
   local anahtar
   anahtar=$(ayar anahtar)
   zenity --info --no-markup --width=520 --title="Vercel'e eklenecek anahtar" \
@@ -94,7 +96,7 @@ flock -n 9 || { hata "Zipping zaten çalışıyor."; exit 1; }
 [ "$1" = "kapat" ] && { kapat; exit; }
 
 [ "$1" = "soru" ] && { ayarla; exit; }
-[ -f "$AYAR" ] || ayarla || exit 1
+grep -qs '"soru"' "$AYAR" || ayarla || exit 1
 
 # Buradan sonra nasıl çıkılırsa çıkılsın site kapatılır.
 trap 'kill "$pencere" 2>/dev/null; kapat' EXIT
